@@ -6,6 +6,16 @@ const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
 });
 
+// WordPress (Cloudways) server that holds the blogs and case studies.
+// This address is set here on purpose and ignores WORDPRESS_GRAPHQL_ENDPOINT in Vercel,
+// because the Vercel setting still points to a server that no longer exists.
+// When WordPress moves (for example after a Cloudways restore), update WORDPRESS_HOST.
+// The GraphQL path comes from WordPress → GraphQL → Settings → "GraphQL Endpoint".
+// For local dummy data, set WORDPRESS_LOCAL_ENDPOINT in .env.local (see .env.mock).
+const WORDPRESS_HOST = 'wordpress-1690066-6794284.cloudwaysapps.com';
+const WORDPRESS_GRAPHQL_ENDPOINT =
+  process.env.WORDPRESS_LOCAL_ENDPOINT || `https://${WORDPRESS_HOST}/hiveminds-graphql`;
+
 
 const securityHeaders = [
   {
@@ -53,7 +63,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'wordpress-1651657-6566130.cloudwaysapps.com',
+        hostname: WORDPRESS_HOST,
       }
     ]
   },
@@ -62,7 +72,7 @@ const nextConfig = {
     NEXT_FRONTEND_URL: process.env.NEXT_FRONTEND_URL,
     POSTS_PRERENDER_COUNT: "10",
     WORDPRESS_PLUGIN_SEO: process.env.WORDPRESS_PLUGIN_SEO,
-    WORDPRESS_GRAPHQL_ENDPOINT: process.env.WORDPRESS_GRAPHQL_ENDPOINT,
+    WORDPRESS_GRAPHQL_ENDPOINT,
   },
   async headers() {
     return [
