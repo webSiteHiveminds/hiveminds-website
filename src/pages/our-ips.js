@@ -13,6 +13,7 @@ import Image from "next/image";
 import img from "../../public/assets/images/ip/ips-hero-img.png";
 import Metadata from "@/components/Metadata";
 import { WebpageJsonLd } from "@/lib/json-ld";
+import PrimaryButton from "@/components/Button/PrimaryButton";
 
 const metadata={
   title:"HiveMinds: Innovative Digital Marketing Tools for Brand Growth",
@@ -51,8 +52,7 @@ const ips = () => {
                   D2C brands, Wizual uses AI and ML to extract rapid image
                   insights, and OptiMMMix brings Media Mix Modeling to find value
                   beyond click attribution. BidSmart manages real-time bidding,
-                  LeadX focuses teams on high-potential prospects, and QC Hive
-                  automates ad account audits.
+                  and LeadX focuses teams on high-potential prospects.
                 </p>
                 <p data-para-anim className="content py-[1vw]">
                   Milap unlocks city-level quick-commerce insights, HiveSight
@@ -66,21 +66,31 @@ const ips = () => {
           <section className="w-screen h-full py-[2vw] pb-[10vw] mobile:pb-[15%]">
             <div className="container-lg w-full h-full flex flex-wrap gap-y-[5vw] justify-between mobile:flex-col">
               {ip.map((item, index) => (
+                // Outer div: width + scroll fade-in (GSAP sets its transform). Inner div: the card and its hover lift.
+                <div key={index} className="w-[48%] fadeup mobile:w-full tablet:w-full">
                 <div
-                  key={index}
-                  className="w-[48%]  py-[2vw] h-[55vw] pb-[5vw] rounded-[1.5vw] flex-col flex items-start shadow-lg px-[1.9vw] fadeup mobile:w-full mobile:h-full mobile:shadow-md mobile:rounded-[4.5vw] mobile:px-[3vw] mobile:pt-[3vw] tablet:w-[95%] tablet:h-[65vh] tablet:px-[3vw] tablet:py-[3vw] tablet:rounded-[3vw]"
+                  className="group h-full py-[2vw] min-h-[55vw] pb-[5vw] rounded-[1.5vw] flex-col flex items-start shadow-lg px-[1.9vw] transition-all duration-500 hover:-translate-y-[0.4vw] hover:shadow-2xl mobile:min-h-0 mobile:shadow-md mobile:rounded-[4.5vw] mobile:px-[3vw] mobile:pt-[3vw] mobile:hover:translate-y-0 tablet:min-h-0 tablet:px-[3vw] tablet:py-[3vw] tablet:rounded-[3vw]"
                 >
-                  <div className="h-[30vw] pb-[2vw] mobile:w-full mobile:h-[50vw] tablet:w-3/5 tablet:h-[40vw]">
-                    <Image
-                      src={item.img}
-                      width={790}
-                      height={1090}
-                      alt={`${item.title} logo`}
-                      className="rounded-[1.2vw] fadein w-full h-full object-cover mobile:rounded-[3vw] tablet:rounded-[3vw]"
-                    />
+                  {/* shrink-0 keeps every logo box the same height, however long the text is.
+                      A tool with no logo yet keeps the empty space on desktop (so titles in the row line up)
+                      and drops it on tablet and mobile, where cards are stacked. */}
+                  <div className={`w-full h-[30vw] shrink-0 pb-[2vw] mobile:h-[50vw] tablet:h-[45vw] ${item.img ? "" : "invisible mobile:hidden tablet:hidden"}`}>
+                    {item.img && (
+                      <div className="w-full h-full overflow-hidden rounded-[1.2vw] mobile:rounded-[3vw] tablet:rounded-[3vw]">
+                        <Image
+                          src={item.img}
+                          width={790}
+                          height={1090}
+                          alt={`${item.title} logo`}
+                          className="fadein w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      </div>
+                    )}
                   </div>
                   <div className="tablet:px-[1vw]">
-                    <h2 className="text-[2.8vw] font-medium headingAnim mobile:text-[6.5vw] tablet:text-[4vw]">
+                    {/* The site only has Avenir up to medium (500), so font-bold alone looks unchanged.
+                        The thin text stroke makes the product name visibly bold. */}
+                    <h2 className="text-[2.8vw] font-bold [-webkit-text-stroke:0.025em_currentColor] headingAnim mobile:text-[6.5vw] tablet:text-[4vw]">
                       {item.title}
                     </h2>
                     <p
@@ -89,7 +99,18 @@ const ips = () => {
                     />
                   </div>
                 </div>
+                </div>
               ))}
+            </div>
+          </section>
+          <section className="w-screen pb-[8vw] mobile:pb-[15%]">
+            <div className="container-lg">
+              <div className="rounded-[1.5vw] bg-[#F1F1F1] px-[4vw] py-[4vw] flex items-center justify-between gap-[3vw] fadeup mobile:flex-col mobile:items-start mobile:rounded-[4.5vw] mobile:px-[6vw] mobile:py-[10vw] mobile:gap-[8vw] tablet:rounded-[3vw] tablet:px-[5vw] tablet:py-[6vw]">
+                <h2 className="heading-2 headingAnim w-[60%] mobile:w-full mobile:text-[9vw] tablet:text-[5vw]">
+                  See these tools <span className="blue-text">in action</span>
+                </h2>
+                <PrimaryButton text="Talk to us" href="/contact-us" />
+              </div>
             </div>
           </section>
         </main>
@@ -102,7 +123,8 @@ export default ips;
 
 // Tools shown on /our-ips. Source: "Hiveminds Domestic Website | Blogs" sheet, "Tools page" tab (green rows only).
 // Logos come from the approved Drive folder (cards built at 810x460 on #F1F1F1).
-// TODO: QC Hive has no approved logo yet (uses the blank placeholder). Calyx is approved and calyx-logo.png is ready, but it has no copy yet.
+// QC Hive is green in the sheet but hidden on request (Dec 2026). Calyx is approved and calyx-logo.png is ready, but it has no copy yet.
+// A tool with img: "" shows no logo box.
 const ip = [
   {
     img: "/assets/images/ip/feedx-logo.png",
@@ -128,11 +150,6 @@ const ip = [
     img: "/assets/images/ip/leadx-logo.png",
     title: "LeadX",
     para: "LeadX is a transformative tool that revolutionizes how businesses identify and prioritize high-value leads in a competitive market. By assigning scores based on demographics, behavior, and engagement, it streamlines the sales process and maximizes conversion rates. This data-driven approach ensures efficient resource allocation, eliminates wasted efforts, and empowers teams to focus on prospects with the greatest potential, driving revenue growth and propelling sales strategies to unprecedented heights. Experience measurable, sustainable growth through streamlined, optimized lead prioritization and conversion.",
-  },
-  {
-    img: "/assets/images/ip/ip-image.png",
-    title: "QC Hive",
-    para: "An AI-powered automated audit engine that evaluates advertising account quality, generates comprehensive health scores, and delivers actionable recommendations. It replaces manual audits with a faster, consistent, and scalable intelligence layer for campaign assessment and optimization.",
   },
   {
     img: "/assets/images/ip/milap-logo.png",
